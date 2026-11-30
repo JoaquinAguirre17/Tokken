@@ -41,8 +41,6 @@ export default function Login() {
 
       const data = await res.json();
 
-      console.log("🔐 LOGIN RESPONSE:", data);
-
       if (!res.ok) {
 
         alert(data.error || "Error login");
@@ -80,11 +78,6 @@ export default function Login() {
       ========================= */
       login(
         data.user,
-        data.sessionId
-      );
-
-      console.log(
-        "✅ SESSION GUARDADA:",
         data.sessionId
       );
 

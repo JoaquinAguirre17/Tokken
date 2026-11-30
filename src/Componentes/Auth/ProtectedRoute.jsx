@@ -13,17 +13,19 @@ export default function ProtectedRoute({
 
   const { user, loading } = useAuth();
 
-  console.log("🔐 PROTECTED ROUTE", {
-    user,
-    loading
-  });
-
   if (loading) {
     return <div>Cargando...</div>;
   }
 
   if (!user) {
     return <Navigate to="/login" replace />;
+  }
+
+  if (
+    roles.length > 0 &&
+    !roles.includes(user?.rol)
+  ) {
+    return <Navigate to="/" replace />;
   }
 
   return children;

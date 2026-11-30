@@ -1,122 +1,855 @@
-.tokken-carrito-container {
-  background: #ffffff;
-  padding: 2rem;
-  border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-  max-width: 900px;
-  margin: auto;
-  color: #0a2d62; /* azul oscuro de marca */
-  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+/* =========================================
+   CONTENEDOR PRINCIPAL
+========================================= */
+
+.cart-container {
+  width: 100%;
+  min-height: calc(100vh - 100px);
+
+  padding: 40px 5% 70px;
+
+  background: #f8f9fa;
+
+  color: #111;
 }
 
-.tokken-carrito-title {
+
+/* =========================================
+   HEADER
+========================================= */
+
+.cart-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 25px;
+
+  width: 100%;
+  max-width: 1400px;
+
+  margin: 0 auto 45px;
+}
+
+.cart-header-center {
   text-align: center;
-  margin-bottom: 1.5rem;
-  font-size: 2rem;
+  min-width: 230px;
 }
 
-.tokken-carrito-empty {
-  text-align: center;
-  color: #555;
+.cart-line {
+  height: 2px;
+  flex: 1;
+
+  max-width: 300px;
+
+  background: #007bff;
 }
 
-.tokken-carrito-items {
+.cart-overline {
+  display: block;
+
+  margin-bottom: 4px;
+
+  color: #007bff;
+
+  font-size: 0.8rem;
+  font-weight: 800;
+
+  letter-spacing: 4px;
+}
+
+.cart-title {
+  margin: 0;
+
+  color: #111;
+
+  font-size: 2.5rem;
+  font-weight: 800;
+
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.cart-subtitle {
+  margin: 8px 0 0;
+
+  color: #666;
+
+  font-size: 0.95rem;
+}
+
+
+/* =========================================
+   CONTENIDO
+========================================= */
+
+.cart-content {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1fr)
+    350px;
+
+  gap: 30px;
+
+  width: 100%;
+  max-width: 1400px;
+
+  margin: 0 auto;
+}
+
+
+/* =========================================
+   PRODUCTOS
+========================================= */
+
+.cart-products {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+
+  gap: 15px;
 }
 
-.tokken-carrito-item {
+.cart-products-header {
   display: flex;
-  background: #f9f9ff;
-  border-radius: 10px;
-  padding: 1rem;
-  gap: 1rem;
+
   align-items: center;
+  justify-content: space-between;
+
+  padding: 0 5px 10px;
+
+  border-bottom: 2px solid #111;
 }
 
-.tokken-carrito-img {
-  width: 100px;
-  height: 100px;
+.cart-products-header h2 {
+  margin: 0;
+
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+.cart-clear {
+  border: none;
+
+  background: transparent;
+
+  color: #dc3545;
+
+  font-size: 0.9rem;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition: color 0.2s ease;
+}
+
+.cart-clear:hover {
+  color: #a71d2a;
+  text-decoration: underline;
+}
+
+
+/* =========================================
+   ITEM
+========================================= */
+
+.cart-item {
+  position: relative;
+
+  display: grid;
+
+  grid-template-columns:
+    120px
+    minmax(180px, 1fr)
+    150px
+    130px
+    40px;
+
+  align-items: center;
+
+  gap: 20px;
+
+  padding: 18px;
+
+  background: #fff;
+
+  border: 1px solid #e2e2e2;
+
+  border-radius: 14px;
+
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.06);
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.cart-item:hover {
+  transform: translateY(-2px);
+
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.1);
+}
+
+
+/* =========================================
+   IMAGEN
+========================================= */
+
+.cart-item-image-container {
+  width: 120px;
+  height: 120px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  overflow: hidden;
+
+  background: #fff;
+
+  border-radius: 10px;
+
+  border: 1px solid #eee;
+}
+
+.cart-item-image {
+  width: 100%;
+  height: 100%;
+
   object-fit: contain;
-  border-radius: 8px;
+}
+
+.cart-item-no-image {
+  color: #999;
+
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+
+/* =========================================
+   INFORMACIÓN
+========================================= */
+
+.cart-item-info {
+  min-width: 0;
+}
+
+.cart-item-title {
+  margin: 0 0 8px;
+
+  color: #111;
+
+  font-size: 1.1rem;
+  font-weight: 800;
+
+  line-height: 1.3;
+}
+
+.cart-item-price {
+  margin: 0 0 6px;
+
+  color: #007bff;
+
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.cart-item-stock {
+  margin: 0;
+
+  color: #666;
+
+  font-size: 0.82rem;
+}
+
+
+/* =========================================
+   CANTIDAD
+========================================= */
+
+.cart-item-quantity {
+  display: flex;
+  flex-direction: column;
+
+  align-items: center;
+
+  gap: 7px;
+}
+
+.cart-quantity-label {
+  color: #777;
+
+  font-size: 0.75rem;
+  font-weight: 700;
+
+  text-transform: uppercase;
+}
+
+.quantity-controls {
+  display: flex;
+
+  align-items: center;
+
+  border: 2px solid #111;
+
+  border-radius: 9px;
+
+  overflow: hidden;
+
   background: #fff;
 }
 
-.tokken-carrito-info {
-  flex: 1;
-}
+.quantity-btn {
+  width: 35px;
+  height: 35px;
 
-.tokken-carrito-item-title {
-  margin: 0 0 0.5rem 0;
-  font-size: 1.1rem;
-}
-
-.tokken-carrito-price,
-.tokken-carrito-subtotal {
-  margin: 0.2rem 0;
-}
-
-.tokken-carrito-qty {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0.5rem 0;
-}
-
-.tokken-carrito-qty button {
-  width: 30px;
-  height: 30px;
   border: none;
-  background: #0a2d62;
+
+  background: #111;
+
   color: #fff;
+
+  font-size: 1.2rem;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition: background 0.2s ease;
+}
+
+.quantity-btn:hover:not(:disabled) {
+  background: #007bff;
+}
+
+.quantity-btn:disabled {
+  opacity: 0.35;
+
+  cursor: not-allowed;
+}
+
+.quantity-value {
+  min-width: 38px;
+
+  text-align: center;
+
   font-size: 1rem;
-  cursor: pointer;
-  border-radius: 4px;
+  font-weight: 800;
 }
 
-.tokken-carrito-remove {
-  background: #ff4d4f;
-  color: #fff;
-  border: none;
-  padding: 0.5rem 0.8rem;
-  border-radius: 6px;
-  cursor: pointer;
-  margin-top: 0.3rem;
-}
 
-.tokken-checkout-form {
-  margin-top: 2rem;
+/* =========================================
+   SUBTOTAL
+========================================= */
+
+.cart-item-subtotal {
   display: flex;
   flex-direction: column;
-  gap: 0.8rem;
+
+  align-items: flex-end;
+
+  gap: 5px;
 }
 
-.tokken-checkout-form input {
-  padding: 0.5rem;
-  border-radius: 6px;
-  border: 1px solid #ccc;
-  font-size: 1rem;
+.cart-item-subtotal span {
+  color: #777;
+
+  font-size: 0.75rem;
+  font-weight: 700;
+
+  text-transform: uppercase;
 }
 
-.tokken-checkout-total {
-  font-weight: bold;
-  margin-top: 1rem;
-  font-size: 1.2rem;
+.cart-item-subtotal strong {
+  color: #111;
+
+  font-size: 1.15rem;
 }
 
-.tokken-checkout-btn {
-  margin-top: 1rem;
-  padding: 0.8rem;
+
+/* =========================================
+   ELIMINAR
+========================================= */
+
+.cart-remove {
+  width: 38px;
+  height: 38px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
   border: none;
-  background: #0a2d62;
-  color: #fff;
+
   border-radius: 8px;
+
+  background: #f1f1f1;
+
   cursor: pointer;
-  font-size: 1rem;
+
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
 }
 
-.tokken-checkout-btn:disabled {
-  background: #999;
-  cursor: not-allowed;
+.cart-remove:hover {
+  background: #ffe5e5;
+
+  transform: scale(1.08);
+}
+
+
+/* =========================================
+   RESUMEN
+========================================= */
+
+.cart-summary {
+  position: sticky;
+  top: 20px;
+
+  align-self: start;
+
+  padding: 25px;
+
+  background: #111;
+
+  color: #fff;
+
+  border-radius: 16px;
+
+  box-shadow:
+    0 8px 25px rgba(0, 0, 0, 0.18);
+}
+
+.cart-summary-header {
+  padding-bottom: 18px;
+
+  border-bottom: 1px solid #333;
+}
+
+.cart-summary-header span {
+  display: block;
+
+  margin-bottom: 5px;
+
+  color: #007bff;
+
+  font-size: 0.75rem;
+  font-weight: 800;
+
+  letter-spacing: 3px;
+}
+
+.cart-summary-header h2 {
+  margin: 0;
+
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+
+/* =========================================
+   FILAS
+========================================= */
+
+.cart-summary-row {
+  display: flex;
+
+  justify-content: space-between;
+
+  padding: 15px 0;
+
+  color: #ccc;
+
+  font-size: 0.95rem;
+}
+
+.cart-summary-row strong {
+  color: #fff;
+}
+
+
+/* =========================================
+   SEPARADOR
+========================================= */
+
+.cart-summary-separator {
+  width: 100%;
+  height: 1px;
+
+  background: #333;
+
+  margin: 5px 0;
+}
+
+
+/* =========================================
+   TOTAL
+========================================= */
+
+.cart-summary-total {
+  display: flex;
+
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 20px 0;
+}
+
+.cart-summary-total span {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.cart-summary-total strong {
+  color: #007bff;
+
+  font-size: 1.5rem;
+}
+
+
+/* =========================================
+   BOTONES
+========================================= */
+
+.cart-btn {
+  width: 100%;
+
+  min-height: 48px;
+
+  border-radius: 10px;
+
+  font-size: 0.95rem;
+  font-weight: 800;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.cart-btn-primary {
+  border: 2px solid #007bff;
+
+  background: #007bff;
+
+  color: #fff;
+}
+
+.cart-btn-primary:hover {
+  background: #0056b3;
+  border-color: #0056b3;
+
+  transform: translateY(-2px);
+
+  box-shadow:
+    0 5px 15px rgba(0, 123, 255, 0.35);
+}
+
+.cart-btn-secondary {
+  margin-top: 10px;
+
+  border: 2px solid #444;
+
+  background: transparent;
+
+  color: #fff;
+}
+
+.cart-btn-secondary:hover {
+  border-color: #007bff;
+
+  color: #007bff;
+}
+
+.cart-checkout-btn {
+  margin-top: 5px;
+}
+
+
+/* =========================================
+   CARRITO VACÍO
+========================================= */
+
+.cart-empty {
+  width: 100%;
+  max-width: 600px;
+
+  margin: 60px auto;
+
+  padding: 60px 30px;
+
+  text-align: center;
+
+  background: #fff;
+
+  border-radius: 18px;
+
+  border: 1px solid #e5e5e5;
+
+  box-shadow:
+    0 8px 25px rgba(0, 0, 0, 0.08);
+}
+
+.cart-empty-icon {
+  width: 90px;
+  height: 90px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  margin: 0 auto 20px;
+
+  border-radius: 50%;
+
+  background: #111;
+
+  font-size: 2.5rem;
+}
+
+.cart-empty h2 {
+  margin: 0 0 10px;
+
+  color: #111;
+
+  font-size: 1.6rem;
+}
+
+.cart-empty p {
+  margin: 0 0 25px;
+
+  color: #777;
+}
+
+.cart-empty .cart-btn {
+  width: auto;
+
+  min-width: 190px;
+
+  padding: 0 25px;
+}
+
+.cart-item-color {
+  margin: 6px 0 2px;
+  font-size: 14px;
+  color: #666;
+}
+
+.cart-item-color span {
+  color: #888;
+}
+
+.cart-item-color strong {
+  color: #111;
+  font-weight: 700;
+}
+
+.cart-item-sku {
+  margin: 3px 0 8px;
+  font-size: 12px;
+  color: #999;
+  font-family: monospace;
+}
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 1100px) {
+
+  .cart-content {
+    grid-template-columns: 1fr;
+  }
+
+  .cart-summary {
+    position: relative;
+    top: 0;
+  }
+
+  .cart-item {
+    grid-template-columns:
+      100px
+      1fr
+      130px
+      110px
+      35px;
+  }
+
+  .cart-item-image-container {
+    width: 100px;
+    height: 100px;
+  }
+}
+
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 768px) {
+
+  .cart-container {
+    padding: 30px 15px 50px;
+  }
+
+  .cart-header {
+    gap: 10px;
+    margin-bottom: 30px;
+  }
+
+  .cart-line {
+    max-width: 50px;
+  }
+
+  .cart-title {
+    font-size: 1.8rem;
+  }
+
+  .cart-overline {
+    font-size: 0.65rem;
+    letter-spacing: 3px;
+  }
+
+  .cart-subtitle {
+    font-size: 0.8rem;
+  }
+
+  .cart-item {
+    grid-template-columns:
+      90px
+      1fr
+      40px;
+
+    gap: 15px;
+
+    padding: 15px;
+  }
+
+  .cart-item-image-container {
+    width: 90px;
+    height: 90px;
+
+    grid-row: span 2;
+  }
+
+  .cart-item-info {
+    grid-column: 2;
+  }
+
+  .cart-item-quantity {
+    grid-column: 2;
+
+    align-items: flex-start;
+  }
+
+  .cart-item-subtotal {
+    grid-column: 2;
+
+    align-items: flex-start;
+  }
+
+  .cart-remove {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}
+
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 480px) {
+
+  .cart-container {
+    padding: 25px 10px 40px;
+  }
+
+  .cart-header {
+    margin-bottom: 25px;
+  }
+
+  .cart-line {
+    display: none;
+  }
+
+  .cart-title {
+    font-size: 1.6rem;
+  }
+
+  .cart-products-header {
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .cart-products-header h2 {
+    font-size: 1.1rem;
+  }
+
+  .cart-clear {
+    font-size: 0.75rem;
+  }
+
+  .cart-item {
+    grid-template-columns: 75px 1fr;
+
+    gap: 12px;
+  }
+
+  .cart-item-image-container {
+    width: 75px;
+    height: 75px;
+
+    grid-row: auto;
+  }
+
+  .cart-item-info {
+    grid-column: 2;
+  }
+
+  .cart-item-title {
+    font-size: 0.95rem;
+  }
+
+  .cart-item-price {
+    font-size: 1rem;
+  }
+
+  .cart-item-stock {
+    font-size: 0.7rem;
+  }
+
+  .cart-item-quantity {
+    grid-column: 1 / -1;
+
+    align-items: flex-start;
+  }
+
+  .cart-item-subtotal {
+    grid-column: 1 / -1;
+
+    align-items: flex-start;
+
+    padding-top: 5px;
+  }
+
+  .cart-remove {
+    position: absolute;
+
+    top: 12px;
+    right: 12px;
+  }
+
+  .cart-summary {
+    padding: 20px;
+  }
+
+  .cart-summary-total strong {
+    font-size: 1.3rem;
+  }
+
 }

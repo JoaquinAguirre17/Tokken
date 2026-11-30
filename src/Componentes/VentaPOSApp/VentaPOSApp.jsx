@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import {
   NavLink,
   Routes,
@@ -24,9 +24,26 @@ const VentaPOSApp = () => {
   /* =========================
      USER AUTH
   ========================= */
-  const user = JSON.parse(
-    localStorage.getItem("user")
-  );
+  let user = null;
+
+  try {
+    const savedUser = localStorage.getItem("user");
+    user = savedUser ? JSON.parse(savedUser) : null;
+  } catch {
+    localStorage.removeItem("user");
+  }
+
+  const [openCash, setOpenCash] = useState(false);
+  const [summary, setSummary] = useState(null);
+  const [loadingCash, setLoadingCash] = useState(false);
+
+  const isAdmin =
+    user?.rol === "admin" ||
+    user?.rol === "owner";
+
+  const canManageProducts =
+    isAdmin ||
+    user?.rol === "vendedor";
 
   if (!user) {
     return (
@@ -36,22 +53,6 @@ const VentaPOSApp = () => {
       />
     );
   }
-
-  const isAdmin =
-    user?.rol === "admin" ||
-    user?.rol === "owner";
-
-  /* =========================
-     MODAL STATE
-  ========================= */
-  const [openCash, setOpenCash] =
-    useState(false);
-
-  const [summary, setSummary] =
-    useState(null);
-
-  const [loadingCash, setLoadingCash] =
-    useState(false);
 
   /* =========================
      ABRIR MODAL + FETCH
@@ -167,7 +168,12 @@ const VentaPOSApp = () => {
 
       }
 
-      localStorage.clear();
+      [
+        "token",
+        "sessionId",
+        "user",
+        "jwt_token",
+      ].forEach((key) => localStorage.removeItem(key));
 
       window.location.href =
         "/login";
@@ -206,80 +212,54 @@ const VentaPOSApp = () => {
               TODOS
           ========================= */}
           <li>
-
             <NavLink
               to="venta"
-              className={({
-                isActive,
-              }) =>
-                isActive
-                  ? "activo"
-                  : ""
+              className={({ isActive }) =>
+                isActive ? "activo" : ""
               }
             >
               Venta
             </NavLink>
-
           </li>
 
-          {/* =========================
-              SOLO ADMIN
-          ========================= */}
+          {canManageProducts && (
+            <li>
+              <NavLink
+                to="gestion"
+                className={({ isActive }) =>
+                  isActive ? "activo" : ""
+                }
+              >
+                Gestión Productos
+              </NavLink>
+            </li>
+          )}
+
           {isAdmin && (
             <>
-
               <li>
-
                 <NavLink
                   to="caja"
-                  className={({
-                    isActive,
-                  }) =>
-                    isActive
-                      ? "activo"
-                      : ""
+                  className={({ isActive }) =>
+                    isActive ? "activo" : ""
                   }
                 >
                   Caja
                 </NavLink>
-
               </li>
 
               <li>
-
                 <NavLink
                   to="ingreso"
-                  className={({
-                    isActive,
-                  }) =>
-                    isActive
-                      ? "activo"
-                      : ""
+                  className={({ isActive }) =>
+                    isActive ? "activo" : ""
                   }
                 >
                   Ingreso Mercadería
                 </NavLink>
-
               </li>
 
               <li>
-
-                <NavLink
-                  to="gestion"
-                  className={({
-                    isActive,
-                  }) =>
-                    isActive
-                      ? "activo"
-                      : ""
-                  }
-                >
-                  Gestión Productos
-                </NavLink>
-
-              </li>
-              <li>
-
                 <NavLink
                   to="personal"
                   className={({ isActive }) =>
@@ -288,7 +268,6 @@ const VentaPOSApp = () => {
                 >
                   Control Personal
                 </NavLink>
-
               </li>
 
             </>
@@ -307,12 +286,7 @@ const VentaPOSApp = () => {
 
           <Route
             path="/"
-            element={
-              <Navigate
-                to="venta"
-                replace
-              />
-            }
+            element={<Navigate to="venta" replace />}
           />
 
           <Route
@@ -320,48 +294,36 @@ const VentaPOSApp = () => {
             element={<Venta />}
           />
 
+          {canManageProducts && (
+            <Route
+              path="gestion"
+              element={<ProductManagerPOS />}
+            />
+          )}
+
           {isAdmin && (
             <>
-
               <Route
                 path="caja"
-                element={
-                  <CierreCaja />
-                }
+                element={<CierreCaja />}
               />
 
               <Route
                 path="ingreso"
-                element={
-                  <IngresoMercaderia />
-                }
+                element={<IngresoMercaderia />}
               />
 
-              <Route
-                path="gestion"
-                element={
-                  <ProductManagerPOS />
-                }
-              />
               <Route
                 path="personal"
                 element={<ControlPersonal />}
               />
-
             </>
           )}
 
-          {!isAdmin && (
-            <Route
-              path="*"
-              element={
-                <Navigate
-                  to="/venta/venta"
-                  replace
-                />
-              }
-            />
-          )}
+          <Route
+            path="*"
+            element={<Navigate to="venta" replace />}
+          />
 
         </Routes>
 
@@ -381,7 +343,7 @@ const VentaPOSApp = () => {
         summary={summary}
       />
 
-    </div>
+    </div >
 
   );
 

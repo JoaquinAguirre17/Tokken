@@ -21,24 +21,18 @@ export const AuthProvider = ({ children }) => {
     const savedUser = localStorage.getItem("user");
     const savedSession = localStorage.getItem("sessionId");
 
-    console.log("👤 USER STORAGE:", savedUser);
-    console.log("🆔 SESSION STORAGE:", savedSession);
-
     if (savedUser && savedSession) {
-
-      const parsedUser = JSON.parse(savedUser);
-
-      console.log("✅ RESTAURANDO USUARIO:", parsedUser);
-
-      setUser(parsedUser);
+      try {
+        setUser(JSON.parse(savedUser));
+      } catch {
+        localStorage.removeItem("user");
+        localStorage.removeItem("sessionId");
+        setLoading(false);
+        return;
+      }
       setSessionId(savedSession);
-
       checkSession(savedSession);
-
     } else {
-
-      console.log("❌ NO HAY DATOS EN LOCALSTORAGE");
-
       setLoading(false);
     }
   }, []);
@@ -79,7 +73,12 @@ export const AuthProvider = ({ children }) => {
     } finally {
       setUser(null);
       setSessionId(null);
-      localStorage.clear();
+      [
+        "token",
+        "sessionId",
+        "user",
+        "jwt_token",
+      ].forEach((key) => localStorage.removeItem(key));
     }
   };
 
@@ -104,7 +103,7 @@ export const AuthProvider = ({ children }) => {
       let data;
       try {
         data = JSON.parse(text);
-      } catch (e) {
+      } catch {
         console.warn("⚠️ Backend no devolvió JSON (Render/Woo/API caída)");
         setLoading(false);
         return; // ❌ NO logout
@@ -123,11 +122,6 @@ export const AuthProvider = ({ children }) => {
       setLoading(false);
     }
   };
-  console.log("AUTH STATE:", {
-    user,
-    sessionId,
-    loading
-  });
   return (
     <AuthContext.Provider
       value={{

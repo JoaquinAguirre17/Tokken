@@ -1,531 +1,379 @@
-/* ────────────────────────────────────────────── */
-/* 🎨 VARIABLES BASE */
+/* =========================
+   BASE LAYOUT
+========================= */
 .posgm {
-  --bg: #0f1217;
-  --card: #161b23;
-  --txt: #e5e7eb;
-  --muted: #9aa3af;
-  --b: #1f2937;
-  --b2: #374151;
-  --acc: #4f46e5;
-  --err: #ef4444;
+  padding: 20px;
+  background: #0b1220;
+  min-height: 100vh;
+  color: #e5e7eb;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  box-sizing: border-box;
 }
 
-/* ────────────────────────────────────────────── */
-/* 🧱 ESTRUCTURA GENERAL */
-.posgm {
-  background: var(--bg);
-  color: var(--txt);
-  padding: 20px;
-  border-radius: 16px;
-}
-.componte1 {
-  display: flex;
-  justify-content: flex-start;
-  margin-bottom: 16px;
-}
-/* ────────────────────────────────────────────── */
-/* 📌 HEADER */
+/* =========================
+   HEADER
+========================= */
 .posgm-head {
-  
-  align-items: center;
-  
-  gap: 2px;
-  margin-bottom: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.posgm-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: #fff;
 }
 
 .posgm-actions {
   display: flex;
-  gap: 1px;
-  margin-bottom: 10px;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
-.posgm-title {
-  margin: 0;
+.posgm-search {
+  flex: 1;
+  min-width: 220px;
 }
 
-/* ────────────────────────────────────────────── */
-/* 🔘 INPUTS Y BOTONES */
+/* =========================
+   INPUTS
+========================= */
 .posgm-input,
 .posgm-select,
 .posgm-textarea {
   width: 100%;
-  background: #0d1016;
-  color: var(--txt);
-  border: 1px solid var(--b);
-  border-radius: 10px;
   padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #243041;
+  background: #0f172a;
+  color: #e5e7eb;
+  outline: none;
+  transition: 0.2s;
 }
+
 .posgm-input:focus,
 .posgm-select:focus,
 .posgm-textarea:focus {
-  outline: none;
-  border-color: var(--b2);
-}
-.posgm-search {
-  min-width: 260px;
+  border-color: #3b82f6;
 }
 
+/* =========================
+   BUTTONS (CLAVE PARA EVITAR SCROLL)
+========================= */
 .posgm-btn {
-  border: 0;
+  padding: 9px 12px;
   border-radius: 10px;
-  padding: 10px 14px;
+  border: none;
   cursor: pointer;
   font-weight: 600;
-  transition: 0.15s ease;
+  white-space: nowrap; /* 🔥 evita que se rompa el botón */
+  flex-shrink: 0;      /* 🔥 evita que se aplaste raro */
+  transition: 0.2s;
 }
-.posgm-btn-primary {
-  background: var(--acc);
-  color: #fff;
-}
-.posgm-btn-primary:hover {
-  filter: brightness(1.05);
-}
+
 .posgm-btn-ghost {
-  background: transparent;
-  color: var(--txt);
-  border: 1px solid var(--b2);
+  background: #1f2937;
+  color: #e5e7eb;
 }
+
 .posgm-btn-ghost:hover {
-  background: #0d1016;
+  background: #2b3648;
 }
+
+.posgm-btn-primary {
+  background: #2563eb;
+  color: white;
+}
+
+.posgm-btn-primary:hover {
+  background: #1d4ed8;
+}
+
 .posgm-btn-danger {
-  background: var(--err);
-  color: #fff;
+  background: #dc2626;
+  color: white;
 }
+
 .posgm-btn-danger:hover {
-  filter: brightness(1.05);
+  background: #b91c1c;
 }
 
-/* ────────────────────────────────────────────── */
-/* ⚠️ ALERTAS */
-.posgm-alert {
-  padding: 10px 12px;
-  border-radius: 10px;
-  margin-bottom: 12px;
-}
-.posgm-alert-err {
-  background: #2a1212;
-  color: #fecaca;
-  border: 1px solid #7f1d1d;
-}
-
-/* ────────────────────────────────────────────── */
-/* 🧩 GRID PRINCIPAL */
+/* =========================
+   GRID LAYOUT PRINCIPAL
+========================= */
 .posgm-grid {
   display: grid;
-  grid-template-columns: minmax(360px, 1fr) minmax(420px, 1fr);
-  gap: 16px;
-}
-@media (max-width: 1024px) {
-  .posgm-grid {
-    grid-template-columns: 1fr;
-  }
+  grid-template-columns: 1.2fr 1fr;
+  gap: 20px;
 }
 
-/* ────────────────────────────────────────────── */
-/* 📦 TARJETAS */
+/* =========================
+   CARDS
+========================= */
 .posgm-card {
-  background: var(--card);
-  border: 1px solid var(--b);
+  background: #0f172a;
+  border: 1px solid #1f2937;
   border-radius: 16px;
   padding: 16px;
+  overflow: hidden;
 }
 
-/* ────────────────────────────────────────────── */
-/* 🧾 TABLA DE PRODUCTOS CON SCROLL */
+/* =========================
+   TABLE (MUY IMPORTANTE)
+========================= */
 .posgm-table-wrap {
-  max-height: 520px; /* ajustá según tu pantalla */
-  overflow: auto;
-  border-radius: 12px;
-}
-
-/* header sticky */
-.posgm-table thead th {
-  position: sticky;
-  top: 0;
-  background: var(--card);
-  z-index: 1;
-  box-shadow: inset 0 -1px 0 var(--b2);
+  width: 100%;
+  overflow-x: auto;
 }
 
 .posgm-table {
   width: 100%;
   border-collapse: collapse;
+  min-width: 600px; /* evita que se aplaste demasiado */
 }
+
 .posgm-table th,
 .posgm-table td {
-  border-bottom: 1px solid var(--b);
-  padding: 10px;
+  padding: 12px;
+  border-bottom: 1px solid #1f2937;
   text-align: left;
+  vertical-align: middle;
 }
+
 .posgm-table th {
-  color: #c7d2fe;
-  font-weight: 700;
-}
-.posgm-empty {
-  text-align: center;
-  color: var(--muted);
-  padding: 20px;
+  font-size: 13px;
+  color: #94a3b8;
 }
 
-/* Scrollbar personalizado */
-.posgm-table-wrap::-webkit-scrollbar {
-  width: 10px;
-}
-.posgm-table-wrap::-webkit-scrollbar-thumb {
-  background: #2b3040;
-  border-radius: 8px;
-}
-.posgm-table-wrap::-webkit-scrollbar-track {
-  background: #151823;
-}
-
-/* responsive */
-@media (max-width: 768px) {
-  .posgm-table-wrap {
-    max-height: 60vh;
-  }
-}
-
-/* ────────────────────────────────────────────── */
-/* 🏷️ ELEMENTOS DE FILA */
+/* =========================
+   PRODUCT CELL
+========================= */
 .posgm-prod {
   display: flex;
-  gap: 10px;
   align-items: center;
+  gap: 10px;
 }
+
 .posgm-thumb {
-  width: 42px;
-  height: 42px;
-  background: #0d1016 center/cover no-repeat;
-  border-radius: 8px;
+  width: 45px;
+  height: 45px;
+  border-radius: 10px;
+  background-size: cover;
+  background-position: center;
+  background-color: #111827;
 }
-.posgm-prod-info .posgm-name {
+
+.posgm-name {
   font-weight: 600;
 }
-.posgm-prod-info .posgm-sub {
-  color: var(--muted);
-  font-size: 0.9rem;
+
+.posgm-sub {
+  font-size: 12px;
+  color: #94a3b8;
 }
 
-.posgm-badge {
-  padding: 4px 8px;
-  border-radius: 999px;
-  font-size: 0.8rem;
-}
-.posgm-badge.ok {
-  background: #062d1c;
-  color: #86efac;
-  border: 1px solid #14532d;
-}
-.posgm-badge.warn {
-  background: #2a1c07;
-  color: #fcd34d;
-  border: 1px solid #854d0e;
-}
-.posgm-badge.muted {
-  background: #1f2937;
-  color: #cbd5e1;
-  border: 1px solid var(--b2);
-}
-
+/* =========================
+   ACCIONES TABLA (FIX CLAVE)
+========================= */
 .posgm-row-actions {
   display: flex;
   gap: 8px;
+  flex-wrap: wrap;   /* 🔥 evita scroll horizontal */
+  justify-content: flex-start;
+  align-items: center;
 }
 
-/* ────────────────────────────────────────────── */
-/* 🧾 FORMULARIO */
+.posgm-row-actions .posgm-btn {
+  font-size: 12px;
+  padding: 7px 10px;
+}
+
+/* =========================
+   PAGINATION
+========================= */
+.posgm-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 12px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* =========================
+   FORM
+========================= */
 .posgm-form {
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
+
 .posgm-form-head {
   display: flex;
+  justify-content: space-between;
   align-items: center;
-  gap: 10px;
-}
-.posgm-tag {
-  background: #0b1220;
-  color: #93c5fd;
-  border: 1px solid #1d4ed8;
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 0.8rem;
 }
 
+.posgm-tag {
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: #1f2937;
+  color: #94a3b8;
+}
+
+/* =========================
+   GRIDS FORM
+========================= */
 .posgm-grid-2 {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, 1fr);
   gap: 12px;
 }
+
 .posgm-grid-3 {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: 12px;
 }
-@media (max-width: 800px) {
-  .posgm-grid-2,
-  .posgm-grid-3 {
-    grid-template-columns: 1fr;
-  }
-}
 
-.posgm-field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.posgm-label {
-  color: #cbd5e1;
-  font-size: 0.9rem;
-}
-.posgm-textarea {
-  min-height: 100px;
-}
-
-.posgm-sub {
-  margin: 6px 0;
-  color: #a5b4fc;
-  letter-spacing: 0.2px;
-}
-
-/* ────────────────────────────────────────────── */
-/* 🔁 LISTAS REPETIBLES (VARIANTES, IMÁGENES, ETC.) */
+/* =========================
+   REPEAT (VARIANTS ETC)
+========================= */
 .posgm-repeat {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-}
-.posgm-repeat-item {
-  background: #0d1016;
-  border: 1px solid var(--b);
-  border-radius: 12px;
-  padding: 12px;
-}
-.posgm-row-tools {
-  display: flex;
-  justify-content: flex-end;
-}
-
-/* ────────────────────────────────────────────── */
-/* 💡 INTERRUPTORES */
-.posgm-inline {
-  display: flex;
-  align-items: center;
   gap: 12px;
 }
-.posgm-switch {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  width: 44px;
-  height: 24px;
-  background: #111827;
-  border-radius: 999px;
-  border: 1px solid var(--b2);
-}
-.posgm-switch input {
-  display: none;
-}
-.posgm-knob {
-  position: absolute;
-  left: 3px;
-  top: 3px;
-  width: 18px;
-  height: 18px;
-  background: #6b7280;
-  border-radius: 50%;
-  transition: transform 0.18s ease;
-}
-.posgm-switch input:checked + .posgm-knob {
-  transform: translateX(18px);
-  background: #a7f3d0;
+
+.posgm-repeat-item {
+  background: #0b1220;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid #1f2937;
 }
 
-/* ────────────────────────────────────────────── */
-/* 🧭 ACCIONES DEL FORM */
-.posgm-form-actions {
-  display: flex;
+.posgm-grid-5 {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
   gap: 10px;
-  justify-content: flex-end;
-  margin-top: 6px;
 }
-/* Botón flotante */
+
+/* =========================
+   LABELS
+========================= */
+.posgm-label {
+  font-size: 12px;
+  color: #94a3b8;
+  margin-bottom: 4px;
+  display: block;
+}
+
+/* =========================
+   ALERTS
+========================= */
+.posgm-alert-err {
+  background: #7f1d1d;
+  color: #fecaca;
+  padding: 10px;
+  border-radius: 10px;
+}
+
+/* =========================
+   FLOAT ALERT
+========================= */
 .alerta-flotante {
   position: fixed;
   bottom: 20px;
   right: 20px;
-  background: #f56565;
-  color: white;
-  border-radius: 50%;
-  width: 60px;
-  height: 60px;
+  background: #111827;
+  border-radius: 50px;
+  padding: 10px 14px;
   display: flex;
-  justify-content: center;
   align-items: center;
+  gap: 8px;
   cursor: pointer;
-  z-index: 1000;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  border: 1px solid #1f2937;
 }
 
-.alerta-icon {
+.alerta-icono {
   width: 30px;
   height: 30px;
 }
 
 .alerta-contador {
-  position: absolute;
-  top: -5px;
-  right: -5px;
-  background: yellow;
-  color: black;
-  font-weight: bold;
-  border-radius: 50%;
-  padding: 2px 6px;
-  font-size: 12px;
-}
-
-/* Modal */
-.modal-fondo {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0,0,0,0.5);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 1001;
-}
-
-.modal-contenido {
-  background: white;
-  padding: 20px;
-  border-radius: 8px;
-  width: 90%;
-  max-width: 400px;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.3);
-}
-
-.modal-actions {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 20px;
-}
-
-.btn {
-  padding: 8px 16px;
-  border-radius: 4px;
-  cursor: pointer;
-}
-
-.btn-primary {
-  background: #48bb78;
-  color: white;
-  border: none;
-}
-
-.btn-ghost {
-  background: #e2e8f0;
-  border: none;
-}/* ProductManagerPOS.css */
-
-/* ===== BOTÓN FLOTANTE ===== */
-.alerta-flotante {
-  position: fixed;
-  bottom: 25px;
-  right: 25px;
-  background: #ff0000;
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  cursor: pointer;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  box-shadow: 0 5px 15px rgba(0,0,0,0.3);
-  z-index: 1000;
-  transition: transform 0.2s;
-}
-.alerta-flotante:hover { transform: scale(1.1); }
-.alerta-icono { width: 30px; height: 30px; }
-.alerta-contador {
-  position: absolute;
-  top: -5px;
-  right: -5px;
   background: red;
   color: white;
-  font-weight: bold;
-  width: 22px;
-  height: 22px;
   border-radius: 50%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  padding: 4px 7px;
   font-size: 12px;
-  animation: pop 0.3s ease;
-}
-@keyframes pop {
-  0% { transform: scale(0); }
-  70% { transform: scale(1.2); }
-  100% { transform: scale(1); }
 }
 
-/* ===== MODAL ===== */
+/* =========================
+   MODAL
+========================= */
 .modal-backdrop {
   position: fixed;
-  top: 0; left: 0;
-  width: 100%; height: 100%;
+  inset: 0;
   background: rgba(0,0,0,0.6);
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 999;
-  animation: fadeIn 0.25s ease;
 }
-@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
 .modal-content {
-  background: #fff;
-  color: black;
-  padding: 25px;
+  background: #0f172a;
+  padding: 20px;
   border-radius: 12px;
-  max-width: 450px;
   width: 90%;
-  box-shadow: 0 8px 20px rgba(0,0,0,0.3);
-  animation: slideIn 0.3s ease;
+  max-width: 400px;
 }
-@keyframes slideIn { from { transform: translateY(-30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 
-.modal-content h3 { margin-top: 0; margin-bottom: 15px; font-size: 1.3rem; }
-.modal-content ul { max-height: 250px; overflow-y: auto; padding-left: 20px; margin-bottom: 20px; }
-.modal-content li { margin-bottom: 8px; }
+/* =========================
+   RESPONSIVE (CLAVE)
+========================= */
+@media (max-width: 1024px) {
+  .posgm-grid {
+    grid-template-columns: 1fr;
+  }
 
-/* ===== BOTONES MODAL ===== */
-.btn-whatsapp {
-  background-color: #05fe12;
-  color: white;
-  border: none;
-  border-radius: 6px;
-  padding: 10px 15px;
-  margin: 10px;
-  cursor: pointer;
-  transition: background 0.2s;
+  .posgm-grid-5 {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
-.btn-whatsapp:hover { background-color: #ff0101; }
 
-.btn-cerrar {
-  background-color: #f80505;
-  color: white;
-  border: none;
-  border-radius: 6px;
-  padding: 10px 15px;
-  margin: 10PX;
-  cursor: pointer;
-  transition: background 0.2s;
+@media (max-width: 768px) {
+  .posgm-grid-3 {
+    grid-template-columns: 1fr;
+  }
+
+  .posgm-grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .posgm-table {
+    min-width: 520px;
+  }
+
+  .posgm-row-actions {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
-.btn-cerrar:hover { background-color: #bbb; }
+
+@media (max-width: 480px) {
+  .posgm-actions {
+    flex-direction: column;
+  }
+
+  .posgm-table {
+    min-width: 480px;
+  }
+
+  .posgm-btn {
+    width: 100%;
+  }
+}

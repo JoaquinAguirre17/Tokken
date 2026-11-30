@@ -1,139 +1,1143 @@
-.detalle-producto-container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 40px 20px;
-  font-family: 'Arial', sans-serif;
-  background-color: #f9f9f9;
-  border-radius: 16px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+/* =========================================================
+   DETALLE PRODUCTO
+========================================================= */
+
+.detalle-page {
+  width: 100%;
+  min-height: 100vh;
+  padding: 30px 20px 60px;
+  background: #f7f8fa;
+  color: #1a1a1a;
+  box-sizing: border-box;
 }
 
-.detalle-producto-title {
-  font-size: 2.8rem;
-  text-align: center;
-  margin-bottom: 30px;
-  color: #222;
-  font-weight: 700;
-}
+/* =========================================================
+   BREADCRUMB
+========================================================= */
 
-.detalle-producto-content {
+.detalle-breadcrumb {
+  width: 100%;
+  max-width: 1250px;
+  margin: 0 auto 25px;
+
   display: flex;
+  align-items: center;
+  gap: 10px;
+
+  font-size: 14px;
+  color: #777;
+
   flex-wrap: wrap;
-  gap: 40px;
-  justify-content: center;
-  align-items: flex-start;
 }
 
-.detalle-producto-image {
-  flex: 1 1 40%;
+.detalle-breadcrumb a {
+  color: #555;
+  text-decoration: none;
+  transition: 0.2s ease;
+}
+
+.detalle-breadcrumb a:hover {
+  color: #00a9d6;
+}
+
+.detalle-breadcrumb span {
+  color: #aaa;
+}
+
+.detalle-breadcrumb strong {
+  color: #222;
+  font-weight: 600;
+}
+
+/* =========================================================
+   CONTENEDOR PRINCIPAL
+========================================================= */
+
+.detalle-producto-container {
+  width: 100%;
+  max-width: 1250px;
+  margin: 0 auto;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+
+  gap: 50px;
+
+  background: #fff;
+
+  border-radius: 20px;
+
+  padding: 35px;
+
+  box-sizing: border-box;
+
+  box-shadow:
+    0 8px 30px rgba(0, 0, 0, 0.06);
+}
+
+/* =========================================================
+   IMAGEN
+========================================================= */
+
+.detalle-producto-image-section {
+  width: 100%;
+  min-width: 0;
+}
+
+.detalle-producto-image-card {
+  position: relative;
+
+  width: 100%;
+  height: 600px;
+
   display: flex;
+  align-items: center;
   justify-content: center;
+
+  overflow: hidden;
+
+  background: #f5f6f8;
+
+  border-radius: 18px;
+
+  border: 1px solid #e8e8e8;
 }
 
 .detalle-producto-img {
   width: 100%;
-  max-width: 500px;
-  height: 300px;
-  border-radius: 20px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+  height: 100%;
+
   object-fit: contain;
+
+  padding: 30px;
+
+  box-sizing: border-box;
+
+  transition:
+    transform 0.35s ease,
+    opacity 0.25s ease;
 }
 
+.detalle-producto-image-card:hover
+.detalle-producto-img {
+  transform: scale(1.03);
+}
+
+/* =========================================================
+   PLACEHOLDER IMAGEN
+========================================================= */
+
+.detalle-producto-placeholder {
+  width: 100%;
+  height: 100%;
+
+  display: flex;
+  flex-direction: column;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 12px;
+
+  color: #aaa;
+
+  font-size: 16px;
+}
+
+.detalle-producto-placeholder i {
+  font-size: 60px;
+  color: #ccc;
+}
+
+/* =========================================================
+   BADGE OFERTA
+========================================================= */
+
+.detalle-offer-badge {
+  position: absolute;
+
+  top: 18px;
+  left: 18px;
+
+  z-index: 5;
+
+  padding: 8px 14px;
+
+  border-radius: 30px;
+
+  background: #e53935;
+  color: white;
+
+  font-size: 12px;
+  font-weight: 800;
+
+  letter-spacing: 0.5px;
+
+  box-shadow:
+    0 5px 15px rgba(229, 57, 53, 0.25);
+}
+
+/* =========================================================
+   INFORMACIÓN
+========================================================= */
+
 .detalle-producto-info {
-  flex: 1 1 45%;
-  background-color: #fff;
-  padding: 30px;
-  border-radius: 16px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  width: 100%;
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  padding: 5px 0;
+}
+
+/* =========================================================
+   CATEGORÍA
+========================================================= */
+
+.detalle-category {
+  width: fit-content;
+
+  display: inline-flex;
+
+  padding: 6px 12px;
+
+  border-radius: 20px;
+
+  background: #eefaff;
+
+  color: #009bc7;
+
+  font-size: 12px;
+  font-weight: 700;
+
+  text-transform: uppercase;
+
+  letter-spacing: 0.5px;
+
+  margin-bottom: 12px;
+}
+
+/* =========================================================
+   TÍTULO
+========================================================= */
+
+.detalle-producto-title {
+  margin: 0;
+
+  font-size: 36px;
+
+  line-height: 1.15;
+
+  font-weight: 800;
+
+  color: #151515;
+
+  word-break: break-word;
+}
+
+/* =========================================================
+   MARCA
+========================================================= */
+
+.detalle-brand {
+  margin: 12px 0 0;
+
+  font-size: 15px;
+
+  color: #777;
+}
+
+.detalle-brand strong {
+  color: #222;
+}
+
+/* =========================================================
+   DIVISOR
+========================================================= */
+
+.detalle-divider {
+  width: 100%;
+  height: 1px;
+
+  background: #eeeeee;
+
+  margin: 20px 0;
+}
+
+/* =========================================================
+   DESCRIPCIÓN
+========================================================= */
+
+.detalle-description-box {
+  margin-bottom: 20px;
+}
+
+.detalle-description-box h3 {
+  margin: 0 0 8px;
+
+  font-size: 17px;
+
+  font-weight: 700;
+
+  color: #222;
 }
 
 .detalle-producto-description {
-  font-size: 1.1rem;
-  margin-bottom: 25px;
-  color: #555;
-  line-height: 1.6;
+  margin: 0;
+
+  font-size: 15px;
+
+  line-height: 1.65;
+
+  color: #666;
+
+  white-space: pre-line;
 }
 
-.detalle-producto-price {
-  font-size: 1.8rem;
-  margin-bottom: 25px;
-  color: #ff5722;
-  font-weight: 600;
-}
+/* =========================================================
+   VARIANTES
+========================================================= */
 
-.old-price {
-  font-size: 1.3rem;
-  color: #999;
-  margin-left: 15px;
-  text-decoration: line-through;
-}
+.detalle-variantes {
+  width: 100%;
 
-.price {
-  font-weight: bold;
-}
-
-.product-stock {
-  font-size: 1rem;
   margin-top: 10px;
-  color: #444;
+  margin-bottom: 20px;
 }
 
-.quantity-selector {
-  margin: 20px 0;
+.detalle-variantes h3 {
+  margin: 0 0 12px;
+
+  font-size: 17px;
+
+  font-weight: 700;
+
+  color: #222;
+}
+
+/* =========================================================
+   CONTENEDOR COLORES
+========================================================= */
+
+.detalle-colores {
+  width: 100%;
+
   display: flex;
-  align-items: center;
-  gap: 10px;
+
+  flex-wrap: wrap;
+
+  gap: 12px;
 }
 
-.quantity-selector label {
-  font-size: 1rem;
+/* =========================================================
+   BOTÓN COLOR
+========================================================= */
+
+.detalle-color-btn {
+  position: relative;
+
+  min-width: 105px;
+
+  min-height: 105px;
+
+  padding: 8px;
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 7px;
+
+  background: #fff;
+
+  border: 2px solid #e2e2e2;
+
+  border-radius: 14px;
+
+  cursor: pointer;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease,
+    opacity 0.2s ease;
+
   color: #333;
 }
 
-.quantity-selector input {
-  width: 60px;
-  padding: 8px;
-  border-radius: 8px;
-  border: 1px solid #ccc;
-  text-align: center;
-  font-size: 1rem;
+.detalle-color-btn:hover:not(:disabled) {
+  border-color: #00b8e6;
+
+  transform: translateY(-2px);
+
+  box-shadow:
+    0 5px 15px rgba(0, 184, 230, 0.12);
 }
 
-.no-product-message {
-  text-align: center;
-  font-size: 1.5rem;
-  color: #777;
-  padding: 50px;
-  background-color: #fff;
-  border-radius: 16px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-  border-style: solid;
-  border-color: black;
+/* =========================================================
+   COLOR ACTIVO
+========================================================= */
+
+.detalle-color-btn.activo {
+  border-color: #00b8e6;
+
+  box-shadow:
+    0 0 0 3px rgba(0, 184, 230, 0.12);
+
+  background: #f8fdff;
 }
-.quantity-controls {
+
+/* =========================================================
+   IMAGEN DEL COLOR
+========================================================= */
+
+.detalle-color-btn img {
+  width: 65px;
+  height: 65px;
+
+  object-fit: contain;
+
+  border-radius: 9px;
+
+  display: block;
+}
+
+/* =========================================================
+   PLACEHOLDER COLOR
+========================================================= */
+
+.detalle-color-placeholder {
+  width: 65px;
+  height: 65px;
+
   display: flex;
   align-items: center;
-  gap: 10px;
+  justify-content: center;
+
+  background: #f1f2f4;
+
+  border-radius: 9px;
+
+  color: #aaa;
+
+  font-size: 24px;
+}
+
+/* =========================================================
+   NOMBRE COLOR
+========================================================= */
+
+.detalle-color-btn > span:last-child {
+  max-width: 90px;
+
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+
+  white-space: nowrap;
+
+  font-size: 13px;
+
+  font-weight: 600;
+}
+
+/* =========================================================
+   COLOR SIN STOCK
+========================================================= */
+
+.detalle-color-btn.sin-stock {
+  opacity: 0.45;
+
+  cursor: not-allowed;
+
+  filter: grayscale(0.7);
+}
+
+.detalle-color-btn.sin-stock::after {
+  content: "SIN STOCK";
+
+  position: absolute;
+
+  bottom: 5px;
+
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  font-size: 8px;
+
+  font-weight: 800;
+
+  color: #d32f2f;
+
+  white-space: nowrap;
+}
+
+/* =========================================================
+   COLOR SELECCIONADO
+========================================================= */
+
+.detalle-color-seleccionado {
+  margin: 12px 0 0;
+
+  font-size: 14px;
+
+  color: #666;
+}
+
+.detalle-color-seleccionado strong {
+  color: #00a2ca;
+}
+
+/* =========================================================
+   PRECIO
+========================================================= */
+
+.detalle-price-box {
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: flex-start;
+
+  gap: 4px;
+
+  margin: 10px 0 18px;
+}
+
+.detalle-old-price {
+  color: #999;
+
+  font-size: 15px;
+
+  text-decoration: line-through;
+}
+
+.detalle-price {
+  font-size: 38px;
+
+  line-height: 1;
+
+  font-weight: 900;
+
+  color: #111;
+}
+
+.detalle-save {
+  color: #18a558;
+
+  font-size: 14px;
+
+  font-weight: 700;
+}
+
+/* =========================================================
+   STOCK
+========================================================= */
+
+.detalle-stock {
+  width: fit-content;
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 8px;
+
+  padding: 8px 12px;
+
+  border-radius: 8px;
+
+  font-size: 14px;
+
+  font-weight: 600;
+
+  margin-bottom: 20px;
+}
+
+.detalle-stock i {
+  font-size: 16px;
+}
+
+.detalle-stock.stock-ok {
+  background: #ecf9f1;
+
+  color: #168847;
+}
+
+.detalle-stock.stock-out {
+  background: #fff0f0;
+
+  color: #d32f2f;
+}
+
+/* =========================================================
+   CAJA DE COMPRA
+========================================================= */
+
+.detalle-buy-box {
+  width: 100%;
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 15px;
+
+  margin-bottom: 25px;
+}
+
+/* =========================================================
+   CANTIDAD
+========================================================= */
+
+.detalle-quantity {
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 15px;
+}
+
+.detalle-quantity > span {
+  font-size: 14px;
+
+  font-weight: 700;
+
+  color: #333;
+}
+
+/* =========================================================
+   CONTROLES CANTIDAD
+========================================================= */
+
+.quantity-controls {
+  display: flex;
+
+  align-items: center;
+
+  border: 1px solid #ddd;
+
+  border-radius: 10px;
+
+  overflow: hidden;
+
+  background: #fff;
 }
 
 .quantity-controls button {
-  padding: 5px 10px;
-  font-size: 18px;
+  width: 42px;
+  height: 42px;
+
+  border: none;
+
+  background: #f5f5f5;
+
+  color: #222;
+
+  font-size: 22px;
+
   cursor: pointer;
-  background-color: rgba(93, 93, 242, 0.603);
-  border-radius: 380px;
-  border-style: solid;
-  border-color: rgb(136, 133, 133);
+
+  transition: 0.2s ease;
 }
 
-.stock-warning {
-  color: red;
-  font-size: 0.9rem;
-  margin-top: 5px;
+.quantity-controls button:hover:not(:disabled) {
+  background: #e9e9e9;
 }
-button:disabled {
-  background-color: #ccc;
-  color: #666;
+
+.quantity-controls button:disabled {
+  opacity: 0.4;
+
   cursor: not-allowed;
 }
 
+.quantity-controls input {
+  width: 55px;
+  height: 42px;
+
+  border: none;
+
+  border-left: 1px solid #ddd;
+  border-right: 1px solid #ddd;
+
+  outline: none;
+
+  text-align: center;
+
+  font-size: 16px;
+
+  font-weight: 700;
+
+  color: #222;
+}
+
+/* quitar flechas input */
+
+.quantity-controls input::-webkit-inner-spin-button,
+.quantity-controls input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+
+  margin: 0;
+}
+
+.quantity-controls input {
+  appearance: textfield;
+}
+
+/* =========================================================
+   ADVERTENCIA STOCK
+========================================================= */
+
+.stock-warning {
+  margin: -5px 0 0;
+
+  color: #d98200;
+
+  font-size: 13px;
+
+  font-weight: 600;
+}
+
+/* =========================================================
+   SKU
+========================================================= */
+
+.detalle-sku {
+  margin-top: 20px;
+
+  padding-top: 15px;
+
+  border-top: 1px solid #eee;
+
+  color: #888;
+
+  font-size: 13px;
+
+  font-family:
+    monospace;
+
+  word-break: break-all;
+}
+
+/* =========================================================
+   BENEFICIOS
+========================================================= */
+
+.detalle-beneficios {
+  width: 100%;
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 14px;
+
+  margin-top: 15px;
+
+  padding-top: 20px;
+
+  border-top: 1px solid #eee;
+}
+
+.detalle-beneficio {
+  display: flex;
+
+  align-items: center;
+
+  gap: 14px;
+}
+
+.detalle-beneficio > i {
+  width: 42px;
+  height: 42px;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  background: #eefaff;
+
+  color: #00a8d4;
+
+  font-size: 17px;
+}
+
+.detalle-beneficio div {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 3px;
+}
+
+.detalle-beneficio strong {
+  font-size: 14px;
+
+  color: #222;
+}
+
+.detalle-beneficio span {
+  font-size: 12px;
+
+  color: #888;
+}
+
+/* =========================================================
+   LOADING
+========================================================= */
+
+.detalle-loading {
+  width: 100%;
+  min-height: 70vh;
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 15px;
+
+  color: #777;
+}
+
+.detalle-loading p {
+  margin: 0;
+
+  font-size: 15px;
+}
+
+/* =========================================================
+   ERROR
+========================================================= */
+
+.detalle-error {
+  width: 100%;
+  min-height: 70vh;
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+  justify-content: center;
+
+  padding: 30px;
+
+  text-align: center;
+
+  box-sizing: border-box;
+}
+
+.detalle-error i {
+  margin-bottom: 15px;
+
+  font-size: 50px;
+
+  color: #e53935;
+}
+
+.detalle-error h2 {
+  margin: 0 0 10px;
+
+  font-size: 25px;
+
+  color: #222;
+}
+
+.detalle-error p {
+  margin: 0 0 20px;
+
+  color: #777;
+}
+
+.detalle-back-btn {
+  display: inline-flex;
+
+  align-items: center;
+  justify-content: center;
+
+  padding: 11px 20px;
+
+  border-radius: 9px;
+
+  background: #00a8d4;
+
+  color: white;
+
+  text-decoration: none;
+
+  font-weight: 700;
+
+  transition: 0.2s ease;
+}
+
+.detalle-back-btn:hover {
+  background: #008db4;
+
+  transform: translateY(-1px);
+}
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 1000px) {
+
+  .detalle-producto-container {
+    grid-template-columns: 1fr;
+
+    gap: 30px;
+
+    padding: 25px;
+  }
+
+  .detalle-producto-image-card {
+    height: 500px;
+  }
+
+  .detalle-producto-title {
+    font-size: 32px;
+  }
+
+}
+
+/* =========================================================
+   TABLET PEQUEÑA
+========================================================= */
+
+@media (max-width: 700px) {
+
+  .detalle-page {
+    padding: 20px 12px 40px;
+  }
+
+  .detalle-producto-container {
+    padding: 18px;
+
+    border-radius: 15px;
+
+    gap: 25px;
+  }
+
+  .detalle-producto-image-card {
+    height: 400px;
+
+    border-radius: 14px;
+  }
+
+  .detalle-producto-img {
+    padding: 20px;
+  }
+
+  .detalle-producto-title {
+    font-size: 28px;
+  }
+
+  .detalle-price {
+    font-size: 32px;
+  }
+
+  .detalle-colores {
+    gap: 8px;
+  }
+
+  .detalle-color-btn {
+    min-width: 88px;
+
+    min-height: 95px;
+  }
+
+  .detalle-color-btn img,
+  .detalle-color-placeholder {
+    width: 55px;
+    height: 55px;
+  }
+
+}
+
+/* =========================================================
+   CELULAR
+========================================================= */
+
+@media (max-width: 480px) {
+
+  .detalle-page {
+    padding: 12px 8px 30px;
+  }
+
+  .detalle-breadcrumb {
+    margin-bottom: 15px;
+
+    font-size: 12px;
+
+    gap: 6px;
+  }
+
+  .detalle-producto-container {
+    padding: 14px;
+
+    border-radius: 12px;
+
+    box-shadow:
+      0 5px 20px rgba(0, 0, 0, 0.05);
+  }
+
+  .detalle-producto-image-card {
+    height: 330px;
+
+    border-radius: 12px;
+  }
+
+  .detalle-producto-img {
+    padding: 15px;
+  }
+
+  .detalle-producto-title {
+    font-size: 24px;
+  }
+
+  .detalle-brand {
+    font-size: 14px;
+  }
+
+  .detalle-producto-description {
+    font-size: 14px;
+  }
+
+  .detalle-price {
+    font-size: 30px;
+  }
+
+  .detalle-old-price {
+    font-size: 14px;
+  }
+
+  /* -----------------------------------------
+     COLORES EN CELULAR
+  ----------------------------------------- */
+
+  .detalle-colores {
+    display: grid;
+
+    grid-template-columns:
+      repeat(3, minmax(0, 1fr));
+
+    gap: 8px;
+  }
+
+  .detalle-color-btn {
+    width: 100%;
+
+    min-width: 0;
+
+    min-height: 90px;
+
+    border-radius: 10px;
+  }
+
+  .detalle-color-btn img,
+  .detalle-color-placeholder {
+    width: 50px;
+    height: 50px;
+  }
+
+  .detalle-color-btn > span:last-child {
+    max-width: 75px;
+
+    font-size: 11px;
+  }
+
+  .detalle-color-seleccionado {
+    font-size: 13px;
+  }
+
+  /* -----------------------------------------
+     CANTIDAD
+  ----------------------------------------- */
+
+  .detalle-quantity {
+    align-items: flex-start;
+
+    flex-direction: column;
+
+    gap: 8px;
+  }
+
+  .quantity-controls {
+    width: 100%;
+  }
+
+  .quantity-controls button {
+    width: 45px;
+  }
+
+  .quantity-controls input {
+    flex: 1;
+
+    width: auto;
+  }
+
+  /* -----------------------------------------
+     BENEFICIOS
+  ----------------------------------------- */
+
+  .detalle-beneficio > i {
+    width: 38px;
+    height: 38px;
+
+    font-size: 15px;
+  }
+
+  .detalle-beneficio strong {
+    font-size: 13px;
+  }
+
+  .detalle-beneficio span {
+    font-size: 11px;
+  }
+
+  .detalle-sku {
+    font-size: 11px;
+  }
+
+}
+
+/* =========================================================
+   CELULARES MUY PEQUEÑOS
+========================================================= */
+
+@media (max-width: 360px) {
+
+  .detalle-producto-image-card {
+    height: 280px;
+  }
+
+  .detalle-producto-title {
+    font-size: 22px;
+  }
+
+  .detalle-price {
+    font-size: 27px;
+  }
+
+  .detalle-colores {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+}

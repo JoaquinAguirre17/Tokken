@@ -1,6 +1,70 @@
-.card-body{
-    width: 300px;
+.cart-widget {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  color: #ffffff;
+  cursor: pointer;
 }
-.haola{
-    min-height: 120px;
+
+.cart-icon-container {
+  position: relative;
+  width: 42px;
+  height: 42px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+
+  transition: all 0.25s ease;
+}
+
+.cart-icon-container i {
+  font-size: 22px;
+  color: #ffffff;
+  transition: all 0.25s ease;
+}
+
+.cart-icon-container:hover {
+  transform: scale(1.08);
+}
+
+.cart-icon-container:hover i {
+  color: #00aaff;
+}
+
+/* ==========================================
+   CONTADOR
+========================================== */
+
+.cart-counter {
+  position: absolute;
+
+  top: -5px;
+  right: -5px;
+
+  min-width: 20px;
+  height: 20px;
+
+  padding: 0 5px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #007bff;
+  color: #ffffff;
+
+  border: 2px solid #000000;
+  border-radius: 50%;
+
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+
+  z-index: 10;
+
+  box-sizing: border-box;
 }

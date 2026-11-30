@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+
+Disallow: /venta/
+Disallow: /crear-producto
+Disallow: /login
+Disallow: /checkout
+Disallow: /orden-control/
+Disallow: /pago/

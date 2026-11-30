@@ -3,6 +3,8 @@ import axios from 'axios';
 
 // Crear el contexto
 const CategoriesContext = createContext();
+const API_URL =
+  "https://papayawhip-koala-105915.hostingersite.com/wp-json/wc/v3/products/categories";
 
 // Proveedor de Contexto
 export const CategoriesProvider = ({ children }) => {

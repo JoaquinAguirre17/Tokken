@@ -1,179 +1,510 @@
-// src/Carrito/Carrito.jsx
-import React, { useState } from "react";
-import { useCart } from "../Contex/CartContex";
+import React from "react";
+import { useNavigate } from "react-router-dom";
+import { useCart } from "../../Componentes/Contex/CartContex";
 import "./Carrito.css";
 
-// Helpers
-function getImage(p) {
-  if (typeof p?.image === "string" && p.image.trim() !== "") return p.image;
-  if (Array.isArray(p?.images) && p.images.length) return p.images[0]?.url || p.images[0];
-  return "fallback.jpg";
-}
-
-function getId(p) {
-  const id = p?._id ?? p?.id ?? null;
-  if (!id) return null;
-  // Validar ObjectId Mongo
-  return /^[0-9a-fA-F]{24}$/.test(id) ? id : null;
-}
-
-function getUnitPrice(p) {
-  if (typeof p?.price === "number") return p.price;
-  if (p?.pricing?.sale) return Number(p.pricing.sale);
-  if (p?.pricing?.list) return Number(p.pricing.list);
-  if (p?.variants?.[0]?.price) return Number(p.variants[0].price);
-  return 0;
-}
-
 const Carrito = () => {
-  const { cart, removeItem, increaseQty, decreaseQty, clearCart } = useCart();
-  const [nombre, setNombre] = useState("");
-  const [email, setEmail] = useState("");
-  const [telefono, setTelefono] = useState("");
-  const [direccion, setDireccion] = useState("");
-  const [loading, setLoading] = useState(false);
 
-  const total = cart.reduce((acc, p) => acc + getUnitPrice(p) * (p.count || 1), 0);
+  const navigate =
+    useNavigate();
 
-  const handleCheckout = async () => {
-    if (!nombre || !email || !telefono) {
-      alert("Por favor completá nombre, email y teléfono.");
-      return;
-    }
+  const {
+    cartItems,
+    increaseQuantity,
+    decreaseQuantity,
+    removeFromCart,
+    clearCart,
+    cartTotal,
+  } = useCart();
 
-    // Normalizar carrito
-    const items = cart
-      .map(p => {
-        const pid = getId(p);
-        if (!pid) {
-          console.warn("Producto sin ID válido:", p);
-          return null;
-        }
-        return {
-          productId: pid,
-          title: p.title || "",
-          qty: p.count || 1,
-          price: getUnitPrice(p),
-        };
-      })
-      .filter(Boolean);
+  // =====================================================
+  // FORMATEAR DINERO
+  // =====================================================
 
-    if (items.length === 0) {
-      alert("Hay productos inválidos en el carrito. Volvé a agregarlos.");
-      return;
-    }
+  const formatMoney = (value) => {
 
-    const body = {
-      customer: { 
-        name: nombre, 
-        email: email, 
-        phone: telefono,
-        shippingAddress: { line1: direccion } 
-      },
-      productos: items,
-      total: Number(total.toFixed(2)),
-      metodoPago: "mercadopago",
-    };
-
-    setLoading(true);
-
-    try {
-      const res = await fetch("https://tokkenback2.onrender.com/api/orders/web-mp", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
+    return Number(value || 0)
+      .toLocaleString("es-AR", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2,
       });
 
-      const text = await res.text();
-      let data;
-
-      try {
-        data = JSON.parse(text);
-      } catch {
-        console.error("Respuesta del backend no es JSON:", text);
-        alert("Error del servidor. Revisá consola.");
-        return;
-      }
-
-      if (!res.ok) throw new Error(data?.message || "Error creando la orden");
-
-      if (data?.mpInitPoint) {
-        window.location.href = data.mpInitPoint;
-      } else {
-        alert("Orden creada correctamente.");
-      }
-
-      clearCart();
-    } catch (err) {
-      console.error("Error procesando la orden:", err);
-      alert("Hubo un error al procesar la orden. Revisar consola.");
-    } finally {
-      setLoading(false);
-    }
   };
 
+  // =====================================================
+  // OBTENER COLOR
+  // =====================================================
+
+  const getColor = (item) => {
+
+    return (
+      item?.color ||
+      item?.variant?.color ||
+      item?.variant?.options?.color ||
+      ""
+    );
+
+  };
+
+  // =====================================================
+  // CARRITO VACÍO
+  // =====================================================
+
+  if (cartItems.length === 0) {
+
+    return (
+      <main className="cart-container">
+
+        <div className="cart-header">
+
+          <span className="cart-line"></span>
+
+          <div className="cart-header-center">
+
+            <span className="cart-overline">
+              TOKKEN
+            </span>
+
+            <h1 className="cart-title">
+              Mi carrito
+            </h1>
+
+            <p className="cart-subtitle">
+              Revisá tus productos antes de continuar
+            </p>
+
+          </div>
+
+          <span className="cart-line"></span>
+
+        </div>
+
+        <div className="cart-empty">
+
+          <div className="cart-empty-icon">
+            🛒
+          </div>
+
+          <h2>
+            Tu carrito está vacío
+          </h2>
+
+          <p>
+            Todavía no agregaste ningún producto.
+          </p>
+
+          <button
+            type="button"
+            className="cart-btn cart-btn-primary"
+            onClick={() => navigate("/")}
+          >
+            Ver productos
+          </button>
+
+        </div>
+
+      </main>
+    );
+  }
+
+  // =====================================================
+  // CARRITO
+  // =====================================================
+
   return (
-    <div className="tokken-carrito-container">
-      <h2 className="tokken-carrito-title">Mi Carrito</h2>
 
-      {cart.length === 0 ? (
-        <p className="tokken-carrito-empty">No hay productos en el carrito</p>
-      ) : (
-        <>
-          <div className="tokken-carrito-items">
-            {cart.map(p => {
-              const id = getId(p);
-              const qty = p.count || 1;
-              const unit = getUnitPrice(p);
-              const img = getImage(p);
+    <main className="cart-container">
 
-              return (
-                <div key={id} className="tokken-carrito-item">
-                  <img src={img} alt={p.title} className="tokken-carrito-img" />
-                  <div className="tokken-carrito-info">
-                    <h3 className="tokken-carrito-item-title">{p.title}</h3>
-                    <p className="tokken-carrito-price">Precio: ${unit.toFixed(2)}</p>
-                    <p className="tokken-carrito-subtotal">
-                      Subtotal: ${(unit * qty).toFixed(2)}
-                    </p>
-                    <div className="tokken-carrito-qty">
-                      <button onClick={() => decreaseQty(id)}>-</button>
-                      <span>{qty}</span>
-                      <button onClick={() => increaseQty(id)}>+</button>
-                    </div>
-                    <button 
-                      className="tokken-carrito-remove" 
-                      onClick={() => removeItem(id)}
-                    >
-                      Eliminar
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+      {/* =================================================
+          HEADER
+      ================================================= */}
 
-          <div className="tokken-checkout-form">
-            <h3>Datos del Cliente</h3>
-            <input placeholder="Nombre" value={nombre} onChange={e => setNombre(e.target.value)} />
-            <input placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} />
-            <input placeholder="Teléfono" value={telefono} onChange={e => setTelefono(e.target.value)} />
-            <input placeholder="Dirección" value={direccion} onChange={e => setDireccion(e.target.value)} />
+      <header className="cart-header">
 
-            <p className="tokken-checkout-total">Total a pagar: ${total.toFixed(2)}</p>
+        <span className="cart-line"></span>
 
-            <button 
-              className="tokken-checkout-btn"
-              onClick={handleCheckout} 
-              disabled={loading}
+        <div className="cart-header-center">
+
+          <span className="cart-overline">
+            TOKKEN
+          </span>
+
+          <h1 className="cart-title">
+            Mi carrito
+          </h1>
+
+          <p className="cart-subtitle">
+
+            {cartItems.length}{" "}
+
+            {cartItems.length === 1
+              ? "producto"
+              : "productos"}{" "}
+
+            en tu carrito
+
+          </p>
+
+        </div>
+
+        <span className="cart-line"></span>
+
+      </header>
+
+
+      {/* =================================================
+          CONTENIDO
+      ================================================= */}
+
+      <div className="cart-content">
+
+        {/* =================================================
+            PRODUCTOS
+        ================================================= */}
+
+        <section className="cart-products">
+
+          <div className="cart-products-header">
+
+            <h2>
+              Productos
+            </h2>
+
+            <button
+              type="button"
+              className="cart-clear"
+              onClick={clearCart}
             >
-              {loading ? "Procesando..." : "Finalizar Compra"}
+              Vaciar carrito
             </button>
+
           </div>
-        </>
-      )}
-    </div>
+
+
+          {cartItems.map((item, index) => {
+
+            const subtotal =
+              Number(item.price || 0) *
+              Number(item.quantity || 0);
+
+            const color =
+              getColor(item);
+
+            const itemKey =
+              `${item.id}-${item.variantId || "sin-variante"}-${index}`;
+
+            return (
+
+              <article
+                className="cart-item"
+                key={itemKey}
+              >
+
+                {/* =======================================
+                    IMAGEN
+                ======================================= */}
+
+                <div className="cart-item-image-container">
+
+                  {item.image ? (
+
+                    <img
+                      src={item.image}
+                      alt={
+                        color
+                          ? `${item.title} ${color}`
+                          : item.title
+                      }
+                      className="cart-item-image"
+                    />
+
+                  ) : (
+
+                    <div className="cart-item-no-image">
+                      Sin imagen
+                    </div>
+
+                  )}
+
+                </div>
+
+
+                {/* =======================================
+                    INFORMACIÓN
+                ======================================= */}
+
+                <div className="cart-item-info">
+
+                  <h3 className="cart-item-title">
+                    {item.title}
+                  </h3>
+
+
+                  {/* COLOR */}
+
+                  {color && (
+
+                    <div className="cart-item-color">
+
+                      <span>
+                        Color:
+                      </span>
+
+                      <strong>
+                        {color}
+                      </strong>
+
+                    </div>
+
+                  )}
+
+
+                  {/* SKU VARIANTE */}
+
+                  {item.variantSku && (
+
+                    <div className="cart-item-variant-sku">
+
+                      SKU:
+                      {" "}
+                      {item.variantSku}
+
+                    </div>
+
+                  )}
+
+
+                  <p className="cart-item-price">
+
+                    $
+                    {formatMoney(
+                      item.price
+                    )}
+
+                  </p>
+
+
+                  <p className="cart-item-stock">
+
+                    {item.stock > 0
+                      ? `Stock disponible: ${item.stock}`
+                      : "Stock no disponible"}
+
+                  </p>
+
+                </div>
+
+
+                {/* =======================================
+                    CANTIDAD
+                ======================================= */}
+
+                <div className="cart-item-quantity">
+
+                  <span className="cart-quantity-label">
+                    Cantidad
+                  </span>
+
+                  <div className="quantity-controls">
+
+                    <button
+                      type="button"
+                      className="quantity-btn"
+                      onClick={() =>
+                        decreaseQuantity(
+                          item.id,
+                          item.variantId
+                        )
+                      }
+                      aria-label="Disminuir cantidad"
+                    >
+                      −
+                    </button>
+
+
+                    <span className="quantity-value">
+                      {item.quantity}
+                    </span>
+
+
+                    <button
+                      type="button"
+                      className="quantity-btn"
+                      onClick={() =>
+                        increaseQuantity(
+                          item.id,
+                          item.variantId
+                        )
+                      }
+                      disabled={
+                        item.stock > 0 &&
+                        item.quantity >= item.stock
+                      }
+                      aria-label="Aumentar cantidad"
+                    >
+                      +
+                    </button>
+
+                  </div>
+
+                </div>
+
+
+                {/* =======================================
+                    SUBTOTAL
+                ======================================= */}
+
+                <div className="cart-item-subtotal">
+
+                  <span>
+                    Subtotal
+                  </span>
+
+                  <strong>
+                    $
+                    {formatMoney(
+                      subtotal
+                    )}
+                  </strong>
+
+                </div>
+
+
+                {/* =======================================
+                    ELIMINAR
+                ======================================= */}
+
+                <button
+                  type="button"
+                  className="cart-remove"
+                  onClick={() =>
+                    removeFromCart(
+                      item.id,
+                      item.variantId
+                    )
+                  }
+                  aria-label={
+                    `Eliminar ${item.title}${
+                      color
+                        ? ` ${color}`
+                        : ""
+                    }`
+                  }
+                  title="Eliminar producto"
+                >
+                  🗑️
+                </button>
+
+              </article>
+
+            );
+
+          })}
+
+        </section>
+
+
+        {/* =================================================
+            RESUMEN
+        ================================================= */}
+
+        <aside className="cart-summary">
+
+          <div className="cart-summary-header">
+
+            <span>
+              RESUMEN
+            </span>
+
+            <h2>
+              Tu pedido
+            </h2>
+
+          </div>
+
+
+          <div className="cart-summary-row">
+
+            <span>
+              Productos
+            </span>
+
+            <strong>
+
+              {cartItems.reduce(
+                (total, item) =>
+                  total +
+                  Number(
+                    item.quantity || 0
+                  ),
+                0
+              )}
+
+            </strong>
+
+          </div>
+
+
+          <div className="cart-summary-row">
+
+            <span>
+              Subtotal
+            </span>
+
+            <strong>
+              $
+              {formatMoney(cartTotal)}
+            </strong>
+
+          </div>
+
+
+          <div className="cart-summary-separator"></div>
+
+
+          <div className="cart-summary-total">
+
+            <span>
+              Total
+            </span>
+
+            <strong>
+              $
+              {formatMoney(cartTotal)}
+            </strong>
+
+          </div>
+
+
+          <button
+            type="button"
+            className="cart-btn cart-btn-primary cart-checkout-btn"
+            onClick={() =>
+              navigate("/checkout")
+            }
+          >
+            Continuar compra
+          </button>
+
+
+          <button
+            type="button"
+            className="cart-btn cart-btn-secondary"
+            onClick={() =>
+              navigate("/")
+            }
+          >
+            Seguir comprando
+          </button>
+
+        </aside>
+
+      </div>
+
+    </main>
+
   );
+
 };
 
 export default Carrito;

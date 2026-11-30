@@ -1,160 +1,833 @@
-// src/Contex/CartContex.js
-import { createContext, useState, useContext, useEffect } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 
 const CartContext = createContext();
-export const useCart = () => useContext(CartContext);
 
-/* ========= Helpers ========= */
-function getId(p) {
-  return p?.id ?? p?._id ?? '';
-}
-function getUnitPrice(p) {
-  // Mongo
-  const sale = Number(p?.pricing?.sale ?? NaN);
-  const list = Number(p?.pricing?.list ?? NaN);
-  if (!Number.isNaN(sale)) return sale;
-  if (!Number.isNaN(list)) return list;
-  // Shopify (fallback)
-  const v = p?.variants?.[0];
-  if (v?.price != null) return Number(v.price);
-  return 0;
-}
-/** Lee el stock con prioridad:
- * 1) p._maxStock (si lo guardamos al agregar)
- * 2) p.stock explícito
- * 3) variants[0].stock
- * 4) inventory[0].qty
- * 5) variants[0].inventory_quantity (Shopify)
- * Si nada existe, por defecto 1 (para NO pasarse).
- */
-function getStock(p) {
-  if (p?._maxStock != null) return Number(p._maxStock);
-  if (p?.stock != null) return Number(p.stock);
-  const v = p?.variants?.[0];
-  if (v?.stock != null) return Number(v.stock);
-  const inv = p?.inventory?.[0]?.qty;
-  if (inv != null) return Number(inv);
-  const s = p?.variants?.[0]?.inventory_quantity;
-  if (s != null) return Number(s);
-  return 1; // <<— cambia a Infinity si prefieres sin tope cuando no hay dato
-}
+const CART_STORAGE_KEY = "tokken_cart";
+
+// =====================================================
+// OBTENER ID DEL PRODUCTO
+// =====================================================
+
+const getProductId = (product) => {
+  return String(
+    product?._id ||
+    product?.id ||
+    ""
+  );
+};
+
+// =====================================================
+// OBTENER ID DE VARIANTE
+// =====================================================
+
+const getVariantId = (product) => {
+  return String(
+    product?.variantId ||
+    product?.variant?._id ||
+    product?.variant?.sku ||
+    product?.variantSku ||
+    ""
+  );
+};
+
+// =====================================================
+// OBTENER COLOR
+// =====================================================
+
+const getColor = (product) => {
+  return (
+    product?.color ||
+    product?.variant?.color ||
+    product?.variant?.options?.color ||
+    ""
+  );
+};
+
+// =====================================================
+// COMPARAR PRODUCTOS
+//
+// IMPORTANTE:
+// MISMO PRODUCTO + MISMA VARIANTE = MISMO ITEM
+//
+// MISMO PRODUCTO + DISTINTO COLOR = DISTINTO ITEM
+// =====================================================
+
+const sameProduct = (a, b) => {
+  if (!a || !b) return false;
+
+  const productIdA = getProductId(a);
+  const productIdB = getProductId(b);
+
+  const variantIdA = getVariantId(a);
+  const variantIdB = getVariantId(b);
+
+  return (
+    productIdA === productIdB &&
+    variantIdA === variantIdB
+  );
+};
+
+// =====================================================
+// OBTENER IMAGEN
+// =====================================================
+
+const getImage = (product) => {
+  // Imagen directa
+  if (
+    typeof product?.image === "string" &&
+    product.image
+  ) {
+    return product.image;
+  }
+
+  // Objeto image
+  if (
+    product?.image?.url
+  ) {
+    return product.image.url;
+  }
+
+  // Variante
+  if (
+    product?.variant?.image?.url
+  ) {
+    return product.variant.image.url;
+  }
+
+  // Variante image como string
+  if (
+    typeof product?.variant?.image === "string"
+  ) {
+    return product.variant.image;
+  }
+
+  // Array de imágenes
+  if (
+    Array.isArray(product?.images) &&
+    product.images.length > 0
+  ) {
+    const first = product.images[0];
+
+    if (typeof first === "string") {
+      return first;
+    }
+
+    if (first?.url) {
+      return first.url;
+    }
+  }
+
+  return "";
+};
+
+// =====================================================
+// NORMALIZAR PRODUCTO
+// =====================================================
+
+const normalizeProduct = (product) => {
+  if (!product) return null;
+
+  const id = getProductId(product);
+
+  const title =
+    product?.title ||
+    product?.name ||
+    "Producto";
+
+  // ===================================================
+  // VARIANTE SELECCIONADA
+  // ===================================================
+
+  const selectedVariant =
+    product?.variant ||
+    null;
+
+  // ===================================================
+  // IMAGEN
+  // ===================================================
+
+  const image =
+    getImage(product);
+
+  // ===================================================
+  // PRECIO
+  // ===================================================
+
+  const price =
+    product?.price ??
+    selectedVariant?.price ??
+    product?.pricing?.sale ??
+    product?.pricing?.list ??
+    0;
+
+  // ===================================================
+  // STOCK
+  // ===================================================
+
+  const stock =
+    selectedVariant?.stock ??
+    product?.stock ??
+    product?.variants?.[0]?.stock ??
+    0;
+
+  // ===================================================
+  // VARIANT ID
+  // ===================================================
+
+  const variantId =
+    product?.variantId ||
+    selectedVariant?._id ||
+    selectedVariant?.sku ||
+    product?.variantSku ||
+    null;
+
+  // ===================================================
+  // VARIANT SKU
+  // ===================================================
+
+  const variantSku =
+    product?.variantSku ||
+    selectedVariant?.sku ||
+    null;
+
+  // ===================================================
+  // COLOR
+  // ===================================================
+
+  const color =
+    getColor(product);
+
+  return {
+    id,
+
+    title,
+
+    description:
+      product?.description || "",
+
+    image,
+
+    price:
+      Number(price) || 0,
+
+    stock:
+      Number(stock) || 0,
+
+    brand:
+      product?.brand || "",
+
+    category:
+      product?.category || "",
+
+    sku:
+      product?.sku || "",
+
+    tags:
+      Array.isArray(product?.tags)
+        ? product.tags
+        : [],
+
+    // ================================================
+    // VARIANTE
+    // ================================================
+
+    variant:
+      selectedVariant,
+
+    variantId,
+
+    variantSku,
+
+    color,
+
+    // ================================================
+    // MODIFICADORES
+    // ================================================
+
+    selectedModifiers:
+      product?.selectedModifiers || {},
+
+    // ================================================
+    // PRODUCTO ORIGINAL
+    // ================================================
+
+    _raw:
+      product,
+  };
+};
+
+// =====================================================
+// PROVIDER
+// =====================================================
 
 export const CartProvider = ({ children }) => {
-  // Cargar carrito
-  const [cart, setCart] = useState(() => {
+
+  // ===================================================
+  // CARRITO INICIAL
+  // ===================================================
+
+  const [cartItems, setCartItems] = useState(() => {
+
     try {
-      const stored = sessionStorage.getItem('cart');
-      const parsed = stored ? JSON.parse(stored) : [];
-      // normaliza id
-      return parsed.map(it => ({ ...it, id: getId(it) || it.id }));
-    } catch {
+
+      const savedCart =
+        localStorage.getItem(
+          CART_STORAGE_KEY
+        );
+
+      if (!savedCart) {
+        return [];
+      }
+
+      const parsedCart =
+        JSON.parse(savedCart);
+
+      return Array.isArray(parsedCart)
+        ? parsedCart
+        : [];
+
+    } catch (error) {
+
+      console.error(
+        "❌ ERROR RECUPERANDO CARRITO:",
+        error
+      );
+
+      localStorage.removeItem(
+        CART_STORAGE_KEY
+      );
+
       return [];
     }
   });
 
-  // Persistir
+  // ===================================================
+  // GUARDAR CARRITO
+  // ===================================================
+
   useEffect(() => {
-    sessionStorage.setItem('cart', JSON.stringify(cart));
-    console.log('🛒 Carrito actualizado en sessionStorage:', cart);
-  }, [cart]);
 
-  /** Agregar item (guarda el stock efectivo y respeta tope) */
-  const addItem = (product, count = 1) => {
-    const normalizedId = getId(product);
-    if (!normalizedId) {
-      console.warn('Intento de agregar producto SIN ID. Ignorado:', product);
-      return;
+    try {
+
+      localStorage.setItem(
+        CART_STORAGE_KEY,
+        JSON.stringify(cartItems)
+      );
+
+    } catch (error) {
+
+      console.error(
+        "❌ ERROR GUARDANDO CARRITO:",
+        error
+      );
+
     }
-    const safeCount = Number(count) > 0 ? Number(count) : 1;
 
-    // calcular stock efectivo una sola vez y guardarlo en el item
-    const effectiveStock =
-      product?.stock ??
-      product?.variants?.[0]?.stock ??
-      product?.inventory?.[0]?.qty ??
-      product?.variants?.[0]?.inventory_quantity ??
-      1;
+  }, [cartItems]);
 
-    setCart(prev => {
-      const idx = prev.findIndex(i => i.id === normalizedId);
-      if (idx !== -1) {
-        const copy = [...prev];
-        const current = copy[idx];
-        const maxStock = getStock(current); // ya puede tener _maxStock
-        const nextCount = Math.min((current.count || 0) + safeCount, maxStock);
-        if (nextCount === (current.count || 0)) {
-          alert(`Stock máximo alcanzado (${maxStock} unidades).`);
-        }
-        copy[idx] = { ...current, count: nextCount };
-        return copy;
+  // ===================================================
+  // AGREGAR PRODUCTO
+  // ===================================================
+
+  const addToCart = useCallback(
+    (product, quantity = 1) => {
+
+      const normalizedProduct =
+        normalizeProduct(product);
+
+      if (!normalizedProduct) {
+        return;
       }
-      // nuevo item con _maxStock seteado
-      const base = {
-        ...product,
-        id: normalizedId,
-        count: Math.min(safeCount, effectiveStock),
-        _maxStock: Number(effectiveStock), // <<— se usa primero en getStock()
-      };
-      return [...prev, base];
-    });
-  };
 
-  /** Quitar item */
-  const removeItem = (itemId) => {
-    setCart(prev => prev.filter(p => p.id !== itemId));
-  };
+      if (!normalizedProduct.id) {
 
-  /** Vaciar */
-  const clearCart = () => setCart([]);
+        console.error(
+          "❌ No se puede agregar producto: falta ID",
+          product
+        );
 
-  /** +1 cantidad (respeta tope SIEMPRE) */
-  const increaseQty = (anyId) => {
-    setCart(prev =>
-      prev.map(p => {
-        if (p.id !== anyId) return p;
-        const maxStock = getStock(p);
-        const current = p.count || 1;
-        if (current >= maxStock) {
-          alert(`Stock máximo alcanzado (${maxStock} unidades).`);
-          return p; // sin cambios
+        return;
+      }
+
+      if (
+        normalizedProduct.stock <= 0
+      ) {
+
+        console.warn(
+          "⚠️ Variante sin stock:",
+          normalizedProduct.title,
+          normalizedProduct.color
+        );
+
+        return;
+      }
+
+      const requestedQuantity =
+        Number(quantity);
+
+      if (
+        !Number.isFinite(requestedQuantity) ||
+        requestedQuantity <= 0
+      ) {
+        return;
+      }
+
+      setCartItems(
+        (currentItems) => {
+
+          const existingIndex =
+            currentItems.findIndex(
+              (item) =>
+                sameProduct(
+                  item,
+                  normalizedProduct
+                )
+            );
+
+          // =========================================
+          // YA EXISTE MISMA VARIANTE
+          // =========================================
+
+          if (
+            existingIndex !== -1
+          ) {
+
+            const updatedItems =
+              [...currentItems];
+
+            const existing =
+              updatedItems[
+                existingIndex
+              ];
+
+            const newQuantity =
+              Number(
+                existing.quantity || 0
+              ) +
+              requestedQuantity;
+
+            const finalQuantity =
+              existing.stock > 0
+                ? Math.min(
+                    newQuantity,
+                    existing.stock
+                  )
+                : newQuantity;
+
+            updatedItems[
+              existingIndex
+            ] = {
+
+              ...existing,
+
+              quantity:
+                finalQuantity,
+
+              // Actualizar datos por si cambiaron
+              price:
+                normalizedProduct.price,
+
+              stock:
+                normalizedProduct.stock,
+
+              image:
+                normalizedProduct.image,
+
+              color:
+                normalizedProduct.color,
+
+              variant:
+                normalizedProduct.variant,
+
+              variantId:
+                normalizedProduct.variantId,
+
+              variantSku:
+                normalizedProduct.variantSku,
+            };
+
+            return updatedItems;
+          }
+
+          // =========================================
+          // NUEVA VARIANTE
+          // =========================================
+
+          const finalQuantity =
+            normalizedProduct.stock > 0
+              ? Math.min(
+                  requestedQuantity,
+                  normalizedProduct.stock
+                )
+              : requestedQuantity;
+
+          return [
+            ...currentItems,
+            {
+              ...normalizedProduct,
+              quantity:
+                finalQuantity,
+            },
+          ];
         }
-        return { ...p, count: current + 1 };
-      })
+      );
+    },
+    []
+  );
+
+  // ===================================================
+  // AUMENTAR CANTIDAD
+  // ===================================================
+
+  const increaseQuantity = useCallback(
+    (id, variantId = null) => {
+
+      setCartItems(
+        (currentItems) =>
+
+          currentItems.map(
+            (item) => {
+
+              const sameId =
+                String(item.id) ===
+                String(id);
+
+              const sameVariant =
+                variantId === null ||
+                String(
+                  item.variantId || ""
+                ) ===
+                String(variantId);
+
+              if (
+                !sameId ||
+                !sameVariant
+              ) {
+                return item;
+              }
+
+              const newQuantity =
+                Number(
+                  item.quantity || 0
+                ) + 1;
+
+              if (
+                item.stock > 0 &&
+                newQuantity >
+                  item.stock
+              ) {
+                return item;
+              }
+
+              return {
+                ...item,
+                quantity:
+                  newQuantity,
+              };
+            }
+          )
+      );
+    },
+    []
+  );
+
+  // ===================================================
+  // DISMINUIR CANTIDAD
+  // ===================================================
+
+  const decreaseQuantity = useCallback(
+    (id, variantId = null) => {
+
+      setCartItems(
+        (currentItems) =>
+
+          currentItems
+            .map(
+              (item) => {
+
+                const sameId =
+                  String(item.id) ===
+                  String(id);
+
+                const sameVariant =
+                  variantId === null ||
+                  String(
+                    item.variantId || ""
+                  ) ===
+                  String(variantId);
+
+                if (
+                  !sameId ||
+                  !sameVariant
+                ) {
+                  return item;
+                }
+
+                return {
+                  ...item,
+                  quantity:
+                    Number(
+                      item.quantity || 0
+                    ) - 1,
+                };
+              }
+            )
+            .filter(
+              (item) =>
+                Number(
+                  item.quantity || 0
+                ) > 0
+            )
+      );
+    },
+    []
+  );
+
+  // ===================================================
+  // ELIMINAR
+  // ===================================================
+
+  const removeFromCart = useCallback(
+    (id, variantId = null) => {
+
+      setCartItems(
+        (currentItems) =>
+
+          currentItems.filter(
+            (item) => {
+
+              const sameId =
+                String(item.id) ===
+                String(id);
+
+              const sameVariant =
+                variantId === null ||
+                String(
+                  item.variantId || ""
+                ) ===
+                String(variantId);
+
+              // Si coincide producto + variante
+              // lo eliminamos
+              return !(
+                sameId &&
+                sameVariant
+              );
+            }
+          )
+      );
+    },
+    []
+  );
+
+  // ===================================================
+  // VACIAR CARRITO
+  // ===================================================
+
+  const clearCart = useCallback(() => {
+
+    setCartItems([]);
+
+    localStorage.removeItem(
+      CART_STORAGE_KEY
     );
-  };
 
-  /** -1 cantidad (mínimo 1) */
-  const decreaseQty = (anyId) => {
-    setCart(prev =>
-      prev.map(p => {
-        if (p.id !== anyId) return p;
-        const next = Math.max((p.count || 1) - 1, 1);
-        return { ...p, count: next };
-      })
+  }, []);
+
+  // ===================================================
+  // CAMBIAR CANTIDAD
+  // ===================================================
+
+  const updateQuantity = useCallback(
+    (
+      id,
+      quantity,
+      variantId = null
+    ) => {
+
+      const newQuantity =
+        Number(quantity);
+
+      if (
+        !Number.isFinite(
+          newQuantity
+        ) ||
+        newQuantity <= 0
+      ) {
+
+        removeFromCart(
+          id,
+          variantId
+        );
+
+        return;
+      }
+
+      setCartItems(
+        (currentItems) =>
+
+          currentItems.map(
+            (item) => {
+
+              const sameId =
+                String(item.id) ===
+                String(id);
+
+              const sameVariant =
+                variantId === null ||
+                String(
+                  item.variantId || ""
+                ) ===
+                String(variantId);
+
+              if (
+                !sameId ||
+                !sameVariant
+              ) {
+                return item;
+              }
+
+              const finalQuantity =
+                item.stock > 0
+                  ? Math.min(
+                      newQuantity,
+                      item.stock
+                    )
+                  : newQuantity;
+
+              return {
+                ...item,
+                quantity:
+                  finalQuantity,
+              };
+            }
+          )
+      );
+    },
+    [removeFromCart]
+  );
+
+  // ===================================================
+  // TOTAL ITEMS
+  // ===================================================
+
+  const totalItems = useMemo(() => {
+
+    return cartItems.reduce(
+      (total, item) =>
+        total +
+        Number(
+          item.quantity || 0
+        ),
+      0
     );
-  };
 
-  /** Total líneas */
-  const totalCountProducts = () => cart.length;
+  }, [cartItems]);
 
-  /** Total $ */
-  const getTotalPrice = () =>
-    cart.reduce((acc, item) => acc + getUnitPrice(item) * (item.count || 1), 0);
+  // ===================================================
+  // TOTAL
+  // ===================================================
+
+  const cartTotal = useMemo(() => {
+
+    return cartItems.reduce(
+      (total, item) => {
+
+        return (
+          total +
+          Number(
+            item.price || 0
+          ) *
+          Number(
+            item.quantity || 0
+          )
+        );
+
+      },
+      0
+    );
+
+  }, [cartItems]);
+
+  // ===================================================
+  // CONTEXT VALUE
+  // ===================================================
+
+  const value = useMemo(
+    () => ({
+
+      cartItems,
+
+      addToCart,
+
+      addItem:
+        addToCart,
+
+      increaseQuantity,
+
+      decreaseQuantity,
+
+      updateQuantity,
+
+      removeFromCart,
+
+      clearCart,
+
+      totalItems,
+
+      cartTotal,
+
+    }),
+    [
+      cartItems,
+      addToCart,
+      increaseQuantity,
+      decreaseQuantity,
+      updateQuantity,
+      removeFromCart,
+      clearCart,
+      totalItems,
+      cartTotal,
+    ]
+  );
+
+  // ===================================================
+  // PROVIDER
+  // ===================================================
 
   return (
     <CartContext.Provider
-      value={{
-        cart,
-        addItem,
-        removeItem,
-        clearCart,
-        increaseQty,
-        decreaseQty,
-        totalCountProducts,
-        getTotalPrice,
-      }}
+      value={value}
     >
       {children}
     </CartContext.Provider>
   );
 };
+
+// =====================================================
+// HOOK
+// =====================================================
+
+export const useCart = () => {
+
+  const context =
+    useContext(CartContext);
+
+  if (!context) {
+
+    throw new Error(
+      "useCart debe utilizarse dentro de CartProvider"
+    );
+  }
+
+  return context;
+};
+
+export default CartContext;
